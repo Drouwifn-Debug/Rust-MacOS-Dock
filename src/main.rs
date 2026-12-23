@@ -108,7 +108,7 @@ impl Dock {
         std::ptr::write_bytes(self.bits, 0, (self.w * self.h) as usize);
         let base = self.h as f32 - margin - pad;
         self.fill((self.w as f32 - total) / 2.0 - pad, base - size - pad, total + 2.0 * pad, size + 2.0 * pad, 18.0 * self.dpi,
-            [40, 40, 48], self.cfg.opacity as f32 / 100.0);
+            [40, 40, 48], self.cfg.opacity as f32 / 0.55);
         for i in 0..self.items.len() {
             let it = &self.items[i];
             let (ix, w, icon, running, start) = (it.x, it.w, it.icon, !it.running.is_null(), it.path == "@start");
@@ -154,7 +154,7 @@ impl Dock {
             }
         }
         let size = SIZE { cx: self.w, cy: self.h };
-        let blend = BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: 255, AlphaFormat: AC_SRC_ALPHA as u8 };
+        let blend = BLENDFUNCTION { BlendOp: 0, BlendFlags: 0, SourceConstantAlpha: (self.cfg.opacity * 255 / 100) as u8, AlphaFormat: AC_SRC_ALPHA as u8 };
         UpdateLayeredWindow(hwnd, null_mut(), &POINT { x: 0, y: self.top }, &size, self.dc, &POINT { x: 0, y: 0 }, 0, &blend, ULW_ALPHA);
     }
 
@@ -291,14 +291,31 @@ fn main() {
             top: GetSystemMetrics(SM_CYSCREEN) - h, dpi, hover: None, drag: None, ticks: 0, dirty: true }));
         DragAcceptFiles(hwnd, 1);
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-              SetTimer(hwnd, 1, 16, None);
-        taskbar(false);
+               SetTimer(hwnd, 1, 16, None);
         let mut m: MSG = zeroed();
         while GetMessageW(&mut m, null_mut(), 0, 0) > 0 {
             TranslateMessage(&m);
             DispatchMessageW(&m);
+            taskbar(false);
         }
         taskbar(true);
+    }
+}
+
+unsafe fn taskbar(show: bool) {
+    let bar = FindWindowW(wide("Shell_TrayWnd").as_ptr(), null());
+    if bar.is_null() { return; }
+    if show {
+        SetWindowRgn(bar, null_mut(), 1);
+        return;
+    }
+    let tray = FindWindowExW(bar, null_mut(), wide("TrayNotifyWnd").as_ptr(), null());
+    let (mut b, mut t, mut now): (RECT, RECT, RECT) = (zeroed(), zeroed(), zeroed());
+    if tray.is_null() || GetWindowRect(bar, &mut b) == 0 || GetWindowRect(tray, &mut t) == 0 { return; }
+    let left = t.left - b.left;
+    if GetWindowRgnBox(bar, &mut now) == 0 || now.left != left {
+        ShowWindow(bar, SW_SHOWNOACTIVATE);
+        SetWindowRgn(bar, CreateRectRgn(left, 0, t.right - b.left, b.bottom - b.top), 1);
     }
 }
 
