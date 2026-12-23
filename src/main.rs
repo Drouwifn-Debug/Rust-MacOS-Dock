@@ -108,7 +108,7 @@ impl Dock {
         std::ptr::write_bytes(self.bits, 0, (self.w * self.h) as usize);
         let base = self.h as f32 - margin - pad;
         self.fill((self.w as f32 - total) / 2.0 - pad, base - size - pad, total + 2.0 * pad, size + 2.0 * pad, 18.0 * self.dpi,
-            [40, 40, 48], 0.55;
+            [40, 40, 48], self.cfg.opacity as f32 / 0.55;
         for i in 0..self.items.len() {
             let it = &self.items[i];
             let (ix, w, icon, running, start) = (it.x, it.w, it.icon, !it.running.is_null(), it.path == "@start");
