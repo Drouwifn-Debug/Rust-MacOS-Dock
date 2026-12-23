@@ -291,11 +291,22 @@ fn main() {
             top: GetSystemMetrics(SM_CYSCREEN) - h, dpi, hover: None, drag: None, ticks: 0, dirty: true }));
         DragAcceptFiles(hwnd, 1);
         ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-        SetTimer(hwnd, 1, 16, None);
+              SetTimer(hwnd, 1, 16, None);
+        taskbar(false);
         let mut m: MSG = zeroed();
         while GetMessageW(&mut m, null_mut(), 0, 0) > 0 {
             TranslateMessage(&m);
             DispatchMessageW(&m);
+        }
+        taskbar(true);
+    }
+}
+
+unsafe fn taskbar(show: bool) {
+    for class in ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"] {
+        let h = FindWindowW(wide(class).as_ptr(), null());
+        if !h.is_null() {
+            ShowWindow(h, if show { SW_SHOW } else { SW_HIDE });
         }
     }
 }
