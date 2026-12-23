@@ -263,7 +263,9 @@ fn main() {
         let instance = GetModuleHandleW(null());
         let class = wide("RustMacDock");
         let mut wc: WNDCLASSW = zeroed();
-        (wc.lpfnWndProc, wc.hInstance, wc.lpszClassName) = (Some(wndproc), instance, class.as_ptr());
+               wc.lpfnWndProc = Some(wndproc);
+        wc.hInstance = instance;
+        wc.lpszClassName = class.as_ptr();
         wc.hCursor = LoadCursorW(null_mut(), IDC_ARROW);
         RegisterClassW(&wc);
         let hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, class.as_ptr(), class.as_ptr(),
