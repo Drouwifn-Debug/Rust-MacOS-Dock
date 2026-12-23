@@ -78,7 +78,7 @@ impl Dock {
         self.ticks = self.ticks.wrapping_add(1);
 
         let size = self.cfg.size as f32 * self.dpi;
-        let (gap, pad, margin) = (8.0 * self.dpi, 10.0 * self.dpi, self.cfg.margin as f32 * self.dpi);
+        let (gap, pad, margin) = (8.0 * self.dpi, 6.0 * self.dpi, self.cfg.margin as f32 * self.dpi);
         let n = self.items.len() as f32;
         let rest = (self.w as f32 - n * (size + gap)) / 2.0;
         let mut c: POINT = zeroed();
